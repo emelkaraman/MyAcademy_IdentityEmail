@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local development settings can contain credentials.
+/MyAcademy_IdentityEmail/appsettings.Development.json

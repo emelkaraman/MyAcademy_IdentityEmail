@@ -27,7 +27,10 @@ namespace MyAcademy_IdentityEmail.Controllers
                 Name = userRegisterViewModel.Name,
                 Surname = userRegisterViewModel.Surname,
                 Email = userRegisterViewModel.Email,
-                UserName = userRegisterViewModel.UserName
+                UserName = userRegisterViewModel.UserName,
+                Description="test",
+                ImageUrl="test"
+
             };
 
 
