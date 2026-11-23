@@ -255,8 +255,11 @@ namespace MyAcademy_IdentityEmail.Migrations
 
             modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.Message", b =>
                 {
-                    b.Property<string>("MessageID")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("MessageID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageID"));
 
                     b.Property<int>("CategoryID")
                         .HasColumnType("int");

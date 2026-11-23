@@ -2,7 +2,7 @@
 {
     public class Message
     {
-        public string MessageID { get; set; }
+        public int MessageID { get; set; }
         public string ReceiverEmail { get; set; }
         public string SenderEmail { get; set; }
         public string Subject { get; set; }
