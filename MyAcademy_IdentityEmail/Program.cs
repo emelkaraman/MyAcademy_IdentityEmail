@@ -12,6 +12,7 @@ builder.Services.AddDbContext<EmailContext>(options =>
     ));
 
 builder.Services.AddIdentity<AppUser, IdentityRole>().AddEntityFrameworkStores<EmailContext>().AddDefaultTokenProviders();
+builder.Services.ConfigureApplicationCookie(options => options.LoginPath = "/Login/SignIn");
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -27,6 +28,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseStatusCodePagesWithReExecute("/ErrorPages/Page{0}");
+
+
 app.UseRouting();
 
 app.UseAuthorization();

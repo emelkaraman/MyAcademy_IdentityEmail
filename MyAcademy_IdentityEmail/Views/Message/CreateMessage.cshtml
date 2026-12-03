@@ -1,0 +1,46 @@
+@model CreateMessageViewModel
+@{
+    ViewData["Title"] = "Yeni Mesaj";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<main class="compose-layout">
+    <section class="inbox-panel compose-panel" aria-labelledby="compose-title">
+        <header class="compose-header">
+            <h1 id="compose-title" class="h6 mb-0">Yeni Mesaj</h1>
+        </header>
+
+        <form asp-action="CreateMessage" method="post">
+            <div asp-validation-summary="ModelOnly" class="compose-errors text-danger"></div>
+
+            <div class="compose-field">
+                <label asp-for="ReceiverEmail"></label>
+                <div class="compose-value">
+                    <input asp-for="ReceiverEmail" type="email" class="compose-input" autocomplete="off" required />
+                    <span asp-validation-for="ReceiverEmail" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="compose-field">
+                <label asp-for="Subject"></label>
+                <div class="compose-value">
+                    <input asp-for="Subject" class="compose-input" required />
+                    <span asp-validation-for="Subject" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="compose-editor">
+                <label asp-for="MessageDetail" class="visually-hidden"></label>
+                <textarea asp-for="MessageDetail" class="compose-input" rows="10" placeholder="Mesajınızı yazın…" required></textarea>
+                <span asp-validation-for="MessageDetail" class="text-danger small"></span>
+            </div>
+
+            <footer class="compose-footer">
+                <button type="submit" class="btn-compose w-auto px-3">
+                    <i class="bi bi-send" aria-hidden="true"></i> Gönder
+                </button>
+                <a asp-action="Inbox" class="btn btn-app btn-app-light">Vazgeç</a>
+            </footer>
+        </form>
+    </section>
+</main>

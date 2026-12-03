@@ -1,5 +1,8 @@
 ﻿<aside class="app-sidebar" id="appSidebar">
 
+    @{
+        var activeAction = ViewContext.RouteData.Values["action"] as string;
+    }
     <div class="sidebar-brand">
         <!-- Logo: zarf + bildirim noktası -->
         <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
@@ -15,7 +18,7 @@
     </div>
 
     <div class="sidebar-compose">
-        <a href="#" class="btn-compose">
+        <a asp-controller="Message" asp-action="CreateMessage" class="btn-compose">
             <i class="bi bi-pencil-square"></i>
             Yeni Mesaj
         </a>
@@ -26,12 +29,16 @@
         <ul class="sidebar-menu">
             <li><a href="#" class="sidebar-link"><i class="bi bi-grid"></i>Dashboard</a></li>
             <li>
-                <a href="#" class="sidebar-link active">
+                <a asp-controller="Message" asp-action="Inbox" class="sidebar-link @(activeAction == "Inbox" ? "active" : null)">
                     <i class="bi bi-inbox"></i>Gelen Kutusu
                     <span class="sidebar-count" id="sidebarUnreadCount">4</span>
                 </a>
             </li>
-            <li><a href="#" class="sidebar-link"><i class="bi bi-send"></i>Gönderilenler</a></li>
+            <li>
+                <a asp-controller="Message" asp-action="Sendbox" class="sidebar-link @(activeAction == "Sendbox" ? "active" : null)">
+                    <i class="bi bi-send"></i>Gönderilenler
+                </a>
+            </li>
             <li>
                 <a href="#" class="sidebar-link">
                     <i class="bi bi-file-earmark-text"></i>Taslaklar

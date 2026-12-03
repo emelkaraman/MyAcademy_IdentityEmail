@@ -1,0 +1,43 @@
+﻿
+@model IReadOnlyList<Message>
+@{
+    ViewData["Title"] = "Gönderilenler";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<main class="inbox-container">
+    <header class="inbox-header">
+        <h1 class="inbox-title">
+            Gönderilenler
+            <span class="inbox-stat">@Model.Count mesaj</span>
+        </h1>
+    </header>
+
+    <section class="inbox-panel" aria-label="Gönderilen mesajlar">
+        @if (Model.Count == 0)
+        {
+            <div class="mail-empty">
+                <i class="bi bi-send" aria-hidden="true"></i>
+                <strong>Henüz gönderilen mesaj yok.</strong>
+            </div>
+        }
+        else
+        {
+            <ul class="list-unstyled mb-0">
+                @foreach (var message in Model)
+                {
+                    <li class="p-3 border-bottom">
+                        <div class="d-flex flex-wrap justify-content-between gap-2">
+                            <h2 class="h6 mb-0 text-break">@(string.IsNullOrWhiteSpace(message.Subject) ? "(Konu yok)" : message.Subject)</h2>
+                            <time class="mail-date" datetime="@message.SendDate.ToString("s")">@message.SendDate.ToString("dd.MM.yyyy HH:mm")</time>
+                        </div>
+                        <p class="small text-secondary text-break my-1">Alıcı: @message.ReceiverEmail</p>
+                        <p class="small text-secondary text-truncate mb-0">@message.MessageDetail</p>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</main>
+
+

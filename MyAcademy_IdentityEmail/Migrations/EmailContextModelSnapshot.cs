@@ -168,7 +168,6 @@ namespace MyAcademy_IdentityEmail.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
@@ -179,7 +178,6 @@ namespace MyAcademy_IdentityEmail.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("ImageUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
@@ -222,6 +220,9 @@ namespace MyAcademy_IdentityEmail.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<int?>("ValidCode")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

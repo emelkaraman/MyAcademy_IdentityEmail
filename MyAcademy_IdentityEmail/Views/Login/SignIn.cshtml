@@ -1,0 +1,63 @@
+@model UserLoginViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Giriş Yap | Postane</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: #f6f4ef;
+            color: #2a2925;
+        }
+
+        .sign-in-card {
+            max-width: 400px;
+            border-color: #e3ded3;
+        }
+
+        .brand, .register-link {
+            color: #3e654a;
+        }
+
+        .sign-in-button {
+            --bs-btn-bg: #3e654a;
+            --bs-btn-border-color: #3e654a;
+            --bs-btn-hover-bg: #34563e;
+            --bs-btn-hover-border-color: #34563e;
+        }
+    </style>
+</head>
+<body>
+    <main class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+        <section class="sign-in-card card w-100 p-4 p-sm-5" aria-labelledby="sign-in-title">
+            <p class="brand small fw-bold mb-2">Postane</p>
+            <h1 id="sign-in-title" class="h3 mb-4">Giriş yap</h1>
+
+            <form asp-controller="Login" asp-action="SignIn" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label">Kullanıcı adı</label>
+                    <input asp-for="Username" class="form-control" autocomplete="username" required />
+                    <span asp-validation-for="Username" class="text-danger small"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label">Şifre</label>
+                    <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" required />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-success sign-in-button w-100">Giriş yap</button>
+            </form>
+
+            <p class="small text-center mt-4 mb-0">
+                Hesabın yok mu? <a asp-controller="Register" asp-action="SignUp" class="register-link fw-semibold">Kayıt ol</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>
