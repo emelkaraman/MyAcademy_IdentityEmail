@@ -224,10 +224,15 @@ namespace MyAcademy_IdentityEmail.Migrations
                     b.Property<int?>("ValidCode")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("ValidCodeExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
+                        .IsUnique()
+                        .HasDatabaseName("EmailIndex")
+                        .HasFilter("[NormalizedEmail] IS NOT NULL");
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()

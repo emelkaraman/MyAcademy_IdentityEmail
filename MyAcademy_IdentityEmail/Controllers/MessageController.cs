@@ -18,9 +18,20 @@ namespace MyAcademy_IdentityEmail.Controllers
             _context = context;
             _userManager = userManager;
         }
-        public IActionResult Inbox()
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Inbox()
         {
-            var values = _context.Messages.ToList();
+            var user = await _userManager.GetUserAsync(User);
+            if (string.IsNullOrWhiteSpace(user?.Email))
+            {
+                return Forbid();
+            }
+            var values = await _context.Messages
+                .Where(m => m.ReceiverEmail == user.Email).OrderByDescending(m => m.SendDate)
+                .ToListAsync();
+
             return View(values); 
         }
         [Authorize]

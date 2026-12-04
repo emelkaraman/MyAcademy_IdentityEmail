@@ -1,31 +1,92 @@
-﻿@model UserRegisterViewModel
+@model UserRegisterViewModel
 @{
     Layout = null;
 }
 
-<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kayıt Ol | Postane</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: #f6f4ef;
+            color: #2a2925;
+        }
 
-<div class="container">
+        .sign-up-card {
+            max-width: 560px;
+            border-color: #e3ded3;
+        }
 
-    <form method="post">
-        <label>Adınız</label>
-        <input type="text" asp-for="Name" class="form-control"/>
-        <br />
-        <label>Soyadınız</label>
-        <input type="text" asp-for="Surname" class="form-control" />
-        <br />
-        <label>Kullanıcı Adınız</label>
-        <input type="text" asp-for="UserName" class="form-control" />
-        <br />
-        <label>Email Adresiniz</label>
-        <input type="text" asp-for="Email" class="form-control" />
-        <br />
-        <label>Şifreniz</label>
-        <input type="text" asp-for="Password" class="form-control" />
-        <br />
-        <label>Şifre Tekrar</label>
-        <input type="text" asp-for="ConfirmPassword" class="form-control" />
-        <button class="btn btn-info">Kullanıcı Oluştur</button>
-        <br />
-    </form>
-</div>
+        .brand, .sign-in-link {
+            color: #3e654a;
+        }
+
+        .sign-up-card .form-control:focus {
+            border-color: #4d7a5b;
+            box-shadow: 0 0 0 .25rem rgba(77, 122, 91, .2);
+        }
+
+        .sign-up-button {
+            --bs-btn-bg: #3e654a;
+            --bs-btn-border-color: #3e654a;
+            --bs-btn-hover-bg: #34563e;
+            --bs-btn-hover-border-color: #34563e;
+            --bs-btn-active-bg: #2d4b36;
+            --bs-btn-active-border-color: #2d4b36;
+        }
+    </style>
+</head>
+<body>
+    <main class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+        <section class="sign-up-card card w-100 p-4 p-sm-5" aria-labelledby="sign-up-title">
+            <p class="brand small fw-bold mb-2">Postane</p>
+            <h1 id="sign-up-title" class="h3 mb-4">Kayıt ol</h1>
+
+            <form asp-controller="Register" asp-action="SignUp" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Name" class="form-label">Ad</label>
+                        <input asp-for="Name" type="text" class="form-control" autocomplete="given-name" required />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Surname" class="form-label">Soyad</label>
+                        <input asp-for="Surname" type="text" class="form-control" autocomplete="family-name" required />
+                        <span asp-validation-for="Surname" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="UserName" class="form-label">Kullanıcı adı</label>
+                        <input asp-for="UserName" type="text" class="form-control" autocomplete="username" required />
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Email" class="form-label">E-posta adresi</label>
+                        <input asp-for="Email" type="email" class="form-control" autocomplete="email" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="Password" class="form-label">Şifre</label>
+                        <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" required />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label asp-for="ConfirmPassword" class="form-label">Şifre tekrar</label>
+                        <input asp-for="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" required />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success sign-up-button w-100 mt-4">Kayıt ol</button>
+            </form>
+
+            <p class="small text-center mt-4 mb-0">
+                Zaten hesabın var mı? <a asp-controller="Login" asp-action="SignIn" class="sign-in-link fw-semibold">Giriş yap</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>

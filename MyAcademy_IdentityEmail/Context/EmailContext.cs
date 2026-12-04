@@ -14,5 +14,14 @@ namespace MyAcademy_IdentityEmail.Context
 
         public DbSet<Category> Categories { get; set; }
         public DbSet<Message> Messages { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<AppUser>()
+                .HasIndex(user => user.NormalizedEmail)
+                .IsUnique();
+        }
     }
 }
