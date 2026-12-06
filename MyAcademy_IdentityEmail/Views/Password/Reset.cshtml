@@ -1,0 +1,14 @@
+@model ResetPasswordViewModel
+@{
+    Layout = "_PasswordLayout";
+    ViewData["Title"] = "Yeni şifre belirle";
+}
+<h1 id="password-title" class="h4">Yeni şifre belirle</h1>
+<form asp-action="Reset" method="post">
+    <input asp-for="UserId" type="hidden">
+    <input asp-for="Token" type="hidden">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <partial name="_NewPasswordFields" model="Model" />
+    <button type="submit" class="btn btn-success w-100">Şifreyi kaydet</button>
+</form>
+<a asp-action="Forgot" class="text-center mt-3">Yeni bağlantı iste</a>

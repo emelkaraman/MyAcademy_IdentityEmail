@@ -1,0 +1,76 @@
+@model ProfileViewModel
+@using System.Globalization
+@{
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    ViewData["Title"] = "Profilim";
+    var fullName = $"{Model.Name} {Model.Surname}".Trim();
+    var displayName = string.IsNullOrEmpty(fullName) ? Model.UserName : fullName;
+    var initials = string.Concat((displayName ?? string.Empty)
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2).Select(part => char.ToUpper(part[0], CultureInfo.GetCultureInfo("tr-TR"))));
+}
+
+<main class="inbox-container account-page">
+    <header class="account-banner">
+        <span class="account-icon" aria-hidden="true"><i class="bi bi-person"></i></span>
+        <div>
+            <h1 class="inbox-title">Profilim</h1>
+            <p>Postane’de görünen adını ve profil fotoğrafını düzenle.</p>
+        </div>
+    </header>
+
+    <div class="account-grid">
+        <section class="inbox-panel account-card account-summary" aria-label="Hesap bilgileri">
+            <span class="user-avatar account-avatar" aria-hidden="true">
+                @if (!string.IsNullOrWhiteSpace(Model.PhotoUrl))
+                {
+                    <img src="@Url.Content(Model.PhotoUrl)" class="w-100 h-100 rounded-circle object-fit-cover" alt="">
+                }
+                else
+                {
+                    @initials
+                }
+            </span>
+            <h2 class="h5 mt-3 text-break">@displayName</h2>
+            <dl class="account-details">
+                <div><dt>Kullanıcı adı</dt><dd>@Model.UserName</dd></div>
+                <div><dt>E-posta</dt><dd>@Model.Email</dd></div>
+            </dl>
+            <a asp-action="ChangePassword" class="btn btn-app btn-app-light align-self-start">
+                <i class="bi bi-shield-lock me-1" aria-hidden="true"></i> Hesap ayarları
+            </a>
+        </section>
+
+        <section class="inbox-panel account-card" aria-labelledby="profile-fields">
+            <h2 id="profile-fields" class="h5 mb-4">Profil bilgileri</h2>
+            <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Name" class="form-label">Ad</label>
+                        <input asp-for="Name" class="form-control" autocomplete="given-name">
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Surname" class="form-label">Soyad</label>
+                        <input asp-for="Surname" class="form-control" autocomplete="family-name">
+                        <span asp-validation-for="Surname" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="account-upload">
+                    <label asp-for="Photo" class="form-label">
+                        <i class="bi bi-image me-1" aria-hidden="true"></i> Profil fotoğrafı
+                    </label>
+                    <input asp-for="Photo" type="file" accept="image/png,image/jpeg,image/webp" class="form-control" aria-describedby="photo-format">
+                    <div id="photo-format" class="form-text">PNG, JPEG veya WebP · En fazla 1 MB</div>
+                    <span asp-validation-for="Photo" class="text-danger small"></span>
+                </div>
+                <div class="account-actions">
+                    <button type="submit" class="btn-compose w-auto px-3">
+                        <i class="bi bi-check2" aria-hidden="true"></i> Profili kaydet
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>

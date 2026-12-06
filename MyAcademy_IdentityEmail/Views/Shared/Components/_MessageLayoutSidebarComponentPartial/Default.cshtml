@@ -1,7 +1,22 @@
-﻿<aside class="app-sidebar" id="appSidebar">
+@model MailboxNavigationViewModel
+<aside class="app-sidebar" id="appSidebar">
 
     @{
         var activeAction = ViewContext.RouteData.Values["action"] as string;
+        var mainLinks = new (string Action, string Title, string Icon, int? Count)[]
+        {
+            ("Dashboard", "Dashboard", "bi-grid", null),
+            ("Inbox", "Gelen Kutusu", "bi-inbox", Model.Unread),
+            ("Sendbox", "Gönderilenler", "bi-send", null),
+            ("Drafts", "Taslaklar", "bi-file-earmark-text", Model.Drafts),
+            ("Starred", "Yıldızlı Mesajlar", "bi-star", Model.Starred),
+            ("Trash", "Çöp Kutusu", "bi-trash3", Model.Trash)
+        };
+        var accountLinks = new[]
+        {
+            (Action: "Profile", Title: "Profilim", Icon: "bi-person"),
+            (Action: "ChangePassword", Title: "Ayarlar", Icon: "bi-gear")
+        };
     }
     <div class="sidebar-brand">
         <!-- Logo: zarf + bildirim noktası -->
@@ -18,65 +33,58 @@
     </div>
 
     <div class="sidebar-compose">
-        <a asp-controller="Message" asp-action="CreateMessage" class="btn-compose">
+        <a asp-controller="Message" asp-action="CreateMessage" class="btn-compose"
+           aria-current="@(activeAction == "CreateMessage" ? "page" : null)">
             <i class="bi bi-pencil-square"></i>
             Yeni Mesaj
         </a>
     </div>
 
-    <nav class="sidebar-nav">
+    <nav class="sidebar-nav" aria-label="Mesaj menüsü">
         <div class="sidebar-heading">Ana Menü</div>
         <ul class="sidebar-menu">
-            <li><a href="#" class="sidebar-link"><i class="bi bi-grid"></i>Dashboard</a></li>
-            <li>
-                <a asp-controller="Message" asp-action="Inbox" class="sidebar-link @(activeAction == "Inbox" ? "active" : null)">
-                    <i class="bi bi-inbox"></i>Gelen Kutusu
-                    <span class="sidebar-count" id="sidebarUnreadCount">4</span>
-                </a>
-            </li>
-            <li>
-                <a asp-controller="Message" asp-action="Sendbox" class="sidebar-link @(activeAction == "Sendbox" ? "active" : null)">
-                    <i class="bi bi-send"></i>Gönderilenler
-                </a>
-            </li>
-            <li>
-                <a href="#" class="sidebar-link">
-                    <i class="bi bi-file-earmark-text"></i>Taslaklar
-                    <span class="sidebar-count">2</span>
-                </a>
-            </li>
-            <li>
-                <a href="#" class="sidebar-link">
-                    <i class="bi bi-star"></i>Yıldızlı Mesajlar
-                    <span class="sidebar-count" id="sidebarStarredCount">3</span>
-                </a>
-            </li>
-            <li><a href="#" class="sidebar-link"><i class="bi bi-trash3"></i>Çöp Kutusu</a></li>
+            @foreach (var link in mainLinks)
+            {
+                <li>
+                    <a asp-controller="Message" asp-action="@link.Action" class="sidebar-link @(activeAction == link.Action ? "active" : null)"
+                       aria-current="@(activeAction == link.Action ? "page" : null)">
+                        <i class="bi @link.Icon" aria-hidden="true"></i>@link.Title
+                        @if (link.Count.HasValue)
+                        {
+                            <span class="sidebar-count">@link.Count</span>
+                        }
+                    </a>
+                </li>
+            }
         </ul>
 
         <div class="sidebar-heading">Hesap</div>
         <ul class="sidebar-menu">
-            <li><a href="#" class="sidebar-link"><i class="bi bi-person"></i>Profilim</a></li>
-            <li><a href="#" class="sidebar-link"><i class="bi bi-gear"></i>Ayarlar</a></li>
+            @foreach (var link in accountLinks)
+            {
+                <li>
+                    <a asp-controller="Message" asp-action="@link.Action" class="sidebar-link @(activeAction == link.Action ? "active" : null)"
+                       aria-current="@(activeAction == link.Action ? "page" : null)">
+                        <i class="bi @link.Icon" aria-hidden="true"></i>@link.Title
+                    </a>
+                </li>
+            }
         </ul>
 
         <div class="sidebar-heading">Etiketler</div>
         <ul class="sidebar-menu">
-            <li><a href="#" class="sidebar-link"><i class="bi bi-tag-fill tag-work"></i>İş</a></li>
-            <li><a href="#" class="sidebar-link"><i class="bi bi-tag-fill tag-personal"></i>Kişisel</a></li>
-            <li><a href="#" class="sidebar-link"><i class="bi bi-tag-fill tag-important"></i>Önemli</a></li>
+            @foreach (var label in Html.GetEnumSelectList<MailLabel>())
+            {
+                var activeLabel = activeAction == "Label" && Context.Request.Query["label"].ToString() == label.Value;
+                <li>
+                    <a asp-controller="Message" asp-action="Label" asp-route-label="@label.Value"
+                       class="sidebar-link @(activeLabel ? "active" : null)" aria-current="@(activeLabel ? "page" : null)">
+                        <i class="bi bi-tag-fill tag-work" aria-hidden="true"></i>@label.Text
+                    </a>
+                </li>
+            }
         </ul>
     </nav>
-
-    <div class="sidebar-storage">
-        <div class="storage-title">
-            <span><i class="bi bi-hdd me-1"></i> Depolama</span>
-            <span>%24</span>
-        </div>
-        <div class="storage-bar"><span style="width: 24%;"></span></div>
-        <div class="storage-text">2,4 GB / 10 GB kullanıldı</div>
-    </div>
 </aside>
 
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-

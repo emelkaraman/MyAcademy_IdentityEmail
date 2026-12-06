@@ -207,6 +207,12 @@ namespace MyAcademy_IdentityEmail.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<byte[]>("ProfilePhoto")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ProfilePhotoType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -259,6 +265,33 @@ namespace MyAcademy_IdentityEmail.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.MailboxState", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("MessageId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsRemoved")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsStarred")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsTrashed")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Label")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "MessageId");
+
+                    b.HasIndex("MessageId");
+
+                    b.ToTable("MailboxStates");
+                });
+
             modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.Message", b =>
                 {
                     b.Property<int>("MessageID")
@@ -267,7 +300,7 @@ namespace MyAcademy_IdentityEmail.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageID"));
 
-                    b.Property<int>("CategoryID")
+                    b.Property<int?>("CategoryID")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsRead")
@@ -297,6 +330,46 @@ namespace MyAcademy_IdentityEmail.Migrations
                     b.HasIndex("CategoryID");
 
                     b.ToTable("Messages");
+                });
+
+            modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.MessageDraft", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("MessageDetail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReceiverEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MessageDrafts");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -350,15 +423,37 @@ namespace MyAcademy_IdentityEmail.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.MailboxState", b =>
+                {
+                    b.HasOne("MyAcademy_IdentityEmail.Entities.Message", null)
+                        .WithMany()
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MyAcademy_IdentityEmail.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.Message", b =>
                 {
                     b.HasOne("MyAcademy_IdentityEmail.Entities.Category", "Category")
                         .WithMany("Messages")
-                        .HasForeignKey("CategoryID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("CategoryID");
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.MessageDraft", b =>
+                {
+                    b.HasOne("MyAcademy_IdentityEmail.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.Category", b =>

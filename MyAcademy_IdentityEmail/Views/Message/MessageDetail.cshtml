@@ -1,0 +1,67 @@
+@model MessageDetailViewModel
+@{
+    ViewData["Title"] = "Mesaj Detayı";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    var message = Model.Message;
+    var sender = string.IsNullOrWhiteSpace(Model.SenderName) ? message.SenderEmail : Model.SenderName;
+    var initials = sender?.Trim().FirstOrDefault() is char initial && char.IsLetterOrDigit(initial)
+        ? char.ToUpper(initial, System.Globalization.CultureInfo.GetCultureInfo("tr-TR")).ToString()
+        : "?";
+}
+
+<main class="inbox-container message-detail">
+    <a asp-action="@(Model.IsRecipient ? "Inbox" : "Sendbox")" class="btn btn-app btn-app-light message-detail-back">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        @(Model.IsRecipient ? "Gelen kutusuna dön" : "Gönderilenlere dön")
+    </a>
+
+    <article class="inbox-panel" aria-labelledby="message-title">
+        <header class="message-detail-header">
+            <h1 id="message-title" class="inbox-title text-break">
+                @(string.IsNullOrWhiteSpace(message.Subject) ? "(Konu yok)" : message.Subject)
+            </h1>
+            <div class="message-detail-meta">
+                <span class="mail-avatar avatar-sage" aria-hidden="true">@initials</span>
+                <dl class="message-detail-addresses">
+                    <div><dt>Gönderen</dt><dd>@sender @if (!string.Equals(sender, message.SenderEmail, StringComparison.OrdinalIgnoreCase)) { <span class="text-secondary">(@message.SenderEmail)</span> }</dd></div>
+                    <div><dt>Alıcı</dt><dd>@message.ReceiverEmail</dd></div>
+                </dl>
+                <time class="mail-date" datetime="@message.SendDate.ToString("s")">
+                    @message.SendDate.ToString("dd.MM.yyyy HH:mm")
+                </time>
+            </div>
+        </header>
+
+        <div class="message-detail-body">@message.MessageDetail</div>
+
+        <footer class="compose-footer message-detail-footer">
+            <a asp-action="CreateMessage" asp-route-sourceId="@message.MessageID" asp-route-mode="reply"
+               class="btn-compose w-auto px-3"><i class="bi bi-reply" aria-hidden="true"></i> Yanıtla</a>
+            <a asp-action="CreateMessage" asp-route-sourceId="@message.MessageID" asp-route-mode="forward"
+               class="btn btn-app btn-app-light"><i class="bi bi-forward" aria-hidden="true"></i> İlet</a>
+            @if (Model.IsRecipient)
+            {
+                <form asp-action="SetRead" method="post">
+                    <input type="hidden" name="ids" value="@message.MessageID">
+                    <button type="submit" name="isRead" value="false" class="btn btn-app btn-app-light">Okunmadı yap</button>
+                </form>
+            }
+            <form asp-action="UpdateMailbox" method="post" class="d-flex flex-wrap gap-2">
+                <input type="hidden" name="ids" value="@message.MessageID">
+                <input type="hidden" name="folder" value="@(Model.IsRecipient ? "Inbox" : "Sendbox")">
+                <button type="submit" name="operation" value="@(Model.IsStarred ? "unstar" : "star")" class="btn btn-app btn-app-light">
+                    @(Model.IsStarred ? "Yıldızı kaldır" : "Yıldız ekle")
+                </button>
+                <select name="label" class="form-select form-select-sm w-auto" aria-label="Mesaj etiketi">
+                    <option value="">Etiket yok</option>
+                    @foreach (var label in Html.GetEnumSelectList<MailLabel>())
+                    {
+                        <option value="@label.Value" selected="@(Model.Label.HasValue && label.Value == ((int)Model.Label.Value).ToString())">@label.Text</option>
+                    }
+                </select>
+                <button type="submit" name="operation" value="label" class="btn btn-app btn-app-light">Etiketi kaydet</button>
+                <button type="submit" name="operation" value="trash" class="btn btn-app btn-app-light">Çöpe taşı</button>
+            </form>
+        </footer>
+    </article>
+</main>

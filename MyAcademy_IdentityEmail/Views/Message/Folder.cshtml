@@ -1,0 +1,80 @@
+@model MailboxFolderViewModel
+@{
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    ViewData["Title"] = Model.Title;
+    var trash = Model.Action == "Trash";
+    var starred = Model.Action == "Starred";
+    var icon = trash ? "bi-trash3" : starred ? "bi-star" : "bi-tag";
+    var emptyText = trash ? "Çöp kutusu boş." : starred ? "Henüz yıldızlı mesaj yok." : "Bu etiketle işaretlenmiş mesaj yok.";
+    var labels = Html.GetEnumSelectList<MailLabel>().ToDictionary(label => label.Value, label => label.Text);
+}
+
+<main class="inbox-container">
+    <header class="account-banner">
+        <span class="account-icon" aria-hidden="true"><i class="bi @icon"></i></span>
+        <h1 class="inbox-title">@Model.Title <span class="inbox-stat">@Model.Items.Count mesaj</span></h1>
+    </header>
+
+    <section class="inbox-panel" aria-label="@Model.Title">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="mail-empty">
+                <i class="bi @icon" aria-hidden="true"></i>
+                <strong>@emptyText</strong>
+            </div>
+        }
+        else
+        {
+            <ul class="mail-list">
+                @foreach (var item in Model.Items)
+                {
+                    var message = item.Message;
+                    var row = new MailboxRowViewModel(message,
+                        $"{(string.IsNullOrWhiteSpace(item.SenderName) ? message.SenderEmail : item.SenderName)} → {message.ReceiverEmail}",
+                        icon, item.Label.HasValue ? labels[((int)item.Label.Value).ToString()] : null);
+                    var starAction = item.IsStarred ? "Yıldızı kaldır" : "Yıldız ekle";
+                    <li class="mail-folder-row">
+                        @if (trash)
+                        {
+                            <div class="mail-folder-message">
+                                <partial name="_MailboxRow" model="row" />
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-action="MessageDetail" asp-route-id="@message.MessageID" class="mail-folder-message">
+                                <partial name="_MailboxRow" model="row" />
+                            </a>
+                        }
+                        <form asp-action="UpdateMailbox" method="post" class="mail-folder-actions">
+                            <input type="hidden" name="ids" value="@message.MessageID">
+                            <input type="hidden" name="folder" value="@Model.Action">
+                            <input type="hidden" name="folderLabel" value="@Model.Label">
+                            @if (trash)
+                            {
+                                <button class="icon-btn" type="submit" name="operation" value="restore" aria-label="Geri yükle" title="Geri yükle">
+                                    <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                </button>
+                                <button class="icon-btn mail-folder-danger" type="submit" name="operation" value="remove"
+                                        aria-label="Kalıcı sil" title="Kalıcı sil"
+                                        data-confirm="Bu mesaj kendi çöp kutundan kalıcı olarak silinsin mi?">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="icon-btn @(item.IsStarred ? "mail-folder-starred" : null)" type="submit" name="operation"
+                                        value="@(item.IsStarred ? "unstar" : "star")" aria-label="@starAction" title="@starAction">
+                                    <i class="bi @(item.IsStarred ? "bi-star-fill" : "bi-star")" aria-hidden="true"></i>
+                                </button>
+                                <button class="icon-btn" type="submit" name="operation" value="trash" aria-label="Çöpe taşı" title="Çöpe taşı">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                                </button>
+                            }
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</main>

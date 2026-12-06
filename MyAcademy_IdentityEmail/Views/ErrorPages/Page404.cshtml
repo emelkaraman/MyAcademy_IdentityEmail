@@ -286,7 +286,7 @@
     -->
     <div class="error-page">
 
-        <a href="#" class="brand" aria-label="Postane ana sayfa">
+        <a asp-controller="Message" asp-action="Inbox" class="brand" aria-label="Postane ana sayfa">
             <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
                 <rect width="32" height="32" rx="8" fill="#4D7A5B" />
                 <rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
@@ -316,12 +316,12 @@
 
             <div class="error-actions">
                 <!-- MVC'de: asp-controller="Message" asp-action="Inbox" -->
-                <a href="#" class="btn-primary-app">
+                <a asp-controller="Message" asp-action="Inbox" class="btn-primary-app">
                     <i class="bi bi-inbox"></i>
                     Gelen Kutusuna Dön
                 </a>
                 <!-- MVC'de: asp-controller="Dashboard" asp-action="Index" -->
-                <a href="#" class="btn-outline-app">
+                <a asp-controller="Message" asp-action="Dashboard" class="btn-outline-app">
                     <i class="bi bi-grid"></i>
                     Dashboard'a Git
                 </a>
@@ -335,10 +335,9 @@
             <nav class="helpful-links" aria-labelledby="helpfulTitle">
                 <h2 class="helpful-title" id="helpfulTitle">Şunlar işinize yarayabilir</h2>
                 <ul class="helpful-list">
-                    <li><a href="#"><i class="bi bi-pencil-square"></i>Yeni Mesaj</a></li>
-                    <li><a href="#"><i class="bi bi-send"></i>Gönderilenler</a></li>
-                    <li><a href="#"><i class="bi bi-person"></i>Profilim</a></li>
-                    <li><a href="#"><i class="bi bi-question-circle"></i>Yardım</a></li>
+                    <li><a asp-controller="Message" asp-action="CreateMessage"><i class="bi bi-pencil-square"></i>Yeni Mesaj</a></li>
+                    <li><a asp-controller="Message" asp-action="Sendbox"><i class="bi bi-send"></i>Gönderilenler</a></li>
+                    <li><a asp-controller="Message" asp-action="Profile"><i class="bi bi-person"></i>Profilim</a></li>
                 </ul>
             </nav>
         </main>

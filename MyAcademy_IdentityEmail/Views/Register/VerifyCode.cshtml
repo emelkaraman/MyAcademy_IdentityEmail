@@ -28,6 +28,10 @@
             <p class="brand small fw-bold mb-2">Postane</p>
             <h1 id="verification-title" class="h3 mb-3">E-postanı doğrula</h1>
             <p class="small">E-postana gönderilen 6 haneli kodu gir. Kod 5 dakika geçerlidir.</p>
+            @if (TempData["VerificationNotice"] is string notice)
+            {
+                <div class="alert alert-info" role="status">@notice</div>
+            }
             @if (TempData["VerificationStatus"] is string status)
             {
                 <div class="alert alert-success" role="status">@status</div>
@@ -51,6 +55,7 @@
                 <input asp-for="UserId" type="hidden" id="resend-user-id" />
                 <button type="submit" class="btn btn-outline-success w-100">Yeni kod gönder</button>
             </form>
+            <a asp-controller="Login" asp-action="SignIn" class="text-center mt-3">Giriş ekranına dön</a>
         </section>
     </main>
 </body>

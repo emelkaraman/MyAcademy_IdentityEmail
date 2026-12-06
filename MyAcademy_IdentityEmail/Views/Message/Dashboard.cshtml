@@ -1,0 +1,174 @@
+@model DashboardViewModel
+@{
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    ViewData["Title"] = "Dashboard";
+    var cards = new (string Title, int Count, string Action, string Icon, string Tone, bool UnreadOnly)[]
+    {
+        ("Gelen Kutusu", Model.Inbox, "Inbox", "bi-inbox", "sage", false),
+        ("Gönderilenler", Model.Sent, "Sendbox", "bi-send", "sage", false),
+        ("Okunmamış", Model.Unread, "Inbox", "bi-envelope", "peach", true),
+        ("Yıldızlı", Model.Starred, "Starred", "bi-star", "peach", false),
+        ("Taslaklar", Model.Drafts, "Drafts", "bi-file-earmark-text", "stone", false),
+        ("Çöp Kutusu", Model.Trash, "Trash", "bi-trash3", "stone", false)
+    };
+    var read = Model.Inbox - Model.Unread;
+    var weeklyReceived = Model.ReceivedPerDay.Sum();
+    var weeklySent = Model.SentPerDay.Sum();
+    var hasTraffic = weeklyReceived + weeklySent > 0;
+}
+
+<main class="inbox-container dashboard">
+    <header class="dashboard-hero">
+        <div>
+            <h1 class="inbox-title">Dashboard</h1>
+            <p>Mesaj kutuların ve son 7 günlük hareketlerin.</p>
+        </div>
+        <a asp-action="CreateMessage" class="btn-compose w-auto">
+            <i class="bi bi-pencil-square" aria-hidden="true"></i> Yeni Mesaj
+        </a>
+    </header>
+
+    <nav class="dashboard-metrics" aria-label="Mesaj kutuları ve sayaçlar">
+        @foreach (var card in cards)
+        {
+            <a asp-action="@card.Action" asp-route-unreadOnly="@(card.UnreadOnly ? "true" : null)" class="inbox-panel dashboard-metric">
+                <span class="dashboard-icon dashboard-icon--@card.Tone" aria-hidden="true"><i class="bi @card.Icon"></i></span>
+                <span class="dashboard-metric-label">@card.Title</span>
+                <i class="bi bi-arrow-up-right dashboard-metric-arrow" aria-hidden="true"></i>
+                <strong class="dashboard-metric-value">@card.Count</strong>
+            </a>
+        }
+    </nav>
+
+    <div class="dashboard-charts">
+        <section class="inbox-panel dashboard-chart-card" aria-labelledby="traffic-title">
+            <header class="dashboard-chart-head">
+                <div>
+                    <h2 id="traffic-title" class="h5 mb-1">Mesaj trafiği</h2>
+                    <p>Son 7 gün · @Model.Days[0] – @Model.Days[^1]</p>
+                </div>
+                <span class="dashboard-icon dashboard-icon--sage" aria-hidden="true"><i class="bi bi-activity"></i></span>
+            </header>
+            <dl class="dashboard-chart-legend">
+                <div><dt><span class="dashboard-dot dashboard-dot--sage"></span>Gelen</dt><dd>@weeklyReceived</dd></div>
+                <div><dt><span class="dashboard-dot dashboard-dot--peach"></span>Gönderilen</dt><dd>@weeklySent</dd></div>
+            </dl>
+            @if (hasTraffic)
+            {
+                <div class="dashboard-plot" hidden>
+                    <canvas id="mail-traffic" data-labels="@string.Join(",", Model.Days)"
+                            data-received="@string.Join(",", Model.ReceivedPerDay)" data-sent="@string.Join(",", Model.SentPerDay)"
+                            aria-label="Son yedi günlük gelen ve gönderilen mesaj sayıları" role="img"></canvas>
+                </div>
+            }
+            else
+            {
+                <p class="dashboard-chart-empty">Son 7 günde mesaj hareketi yok.</p>
+            }
+            <details class="dashboard-data">
+                <summary>Günlük sayıları göster</summary>
+                <table class="table mb-0">
+                    <thead><tr><th scope="col">Gün</th><th scope="col">Gelen</th><th scope="col">Gönderilen</th></tr></thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Days.Length; i++)
+                        {
+                            <tr><th scope="row">@Model.Days[i]</th><td>@Model.ReceivedPerDay[i]</td><td>@Model.SentPerDay[i]</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        </section>
+
+        <section class="inbox-panel dashboard-chart-card" aria-labelledby="reading-title">
+            <header class="dashboard-chart-head">
+                <div>
+                    <h2 id="reading-title" class="h5 mb-1">Okunma durumu</h2>
+                    <p>Gelen kutusundaki @Model.Inbox mesaj</p>
+                </div>
+                <span class="dashboard-icon dashboard-icon--peach" aria-hidden="true"><i class="bi bi-pie-chart"></i></span>
+            </header>
+            @if (Model.Inbox > 0)
+            {
+                <div class="dashboard-plot dashboard-plot--circle" hidden>
+                    <canvas id="mail-reading" data-read="@read" data-unread="@Model.Unread"
+                            aria-label="Okundu: @read. Okunmamış: @Model.Unread." role="img"></canvas>
+                </div>
+            }
+            else
+            {
+                <p class="dashboard-chart-empty">Gelen kutun henüz boş.</p>
+            }
+            <dl class="dashboard-reading-legend">
+                <div><dt><span class="dashboard-dot dashboard-dot--sage"></span>Okundu</dt><dd>@read</dd></div>
+                <div><dt><span class="dashboard-dot dashboard-dot--peach"></span>Okunmamış</dt><dd>@Model.Unread</dd></div>
+            </dl>
+            @if (Model.Unread > 0)
+            {
+                <a class="dashboard-reading-link" asp-action="Inbox" asp-route-unreadOnly="true">
+                    Okunmamış mesajları aç <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            }
+        </section>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+<script>
+    (() => {
+        if (!window.Chart) return;
+
+        // Grafikler yalnızca sunucunun bu hesap için hazırladığı değerleri kullanır.
+        const theme = getComputedStyle(document.documentElement);
+        const color = token => theme.getPropertyValue(token).trim();
+        const sage = color('--sage-strong');
+        const peach = color('--peach-strong');
+        const border = color('--border-soft');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const options = {
+            maintainAspectRatio: false,
+            animation: reducedMotion ? false : undefined,
+            plugins: { legend: { display: false } }
+        };
+
+        const traffic = document.getElementById('mail-traffic');
+        if (traffic) {
+            traffic.parentElement.hidden = false;
+            new Chart(traffic, {
+                type: 'bar',
+                data: {
+                    labels: traffic.dataset.labels.split(','),
+                    datasets: [
+                        { label: 'Gelen', data: traffic.dataset.received.split(',').map(Number), backgroundColor: sage, borderRadius: 5, maxBarThickness: 24 },
+                        { label: 'Gönderilen', data: traffic.dataset.sent.split(',').map(Number), backgroundColor: peach, borderRadius: 5, maxBarThickness: 24 }
+                    ]
+                },
+                options: {
+                    ...options,
+                    scales: {
+                        x: { grid: { display: false }, ticks: { maxRotation: 0 } },
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: border } }
+                    }
+                }
+            });
+        }
+
+        const reading = document.getElementById('mail-reading');
+        if (reading) {
+            reading.parentElement.hidden = false;
+            new Chart(reading, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Okundu', 'Okunmamış'],
+                    datasets: [{
+                        data: [Number(reading.dataset.read), Number(reading.dataset.unread)],
+                        backgroundColor: [sage, peach],
+                        borderColor: color('--surface'),
+                        borderWidth: 3,
+                        hoverOffset: 4
+                    }]
+                },
+                options: { ...options, cutout: '73%', layout: { padding: 6 } }
+            });
+        }
+    })();
+</script>

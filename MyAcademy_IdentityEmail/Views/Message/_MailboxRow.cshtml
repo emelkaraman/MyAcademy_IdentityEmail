@@ -1,0 +1,18 @@
+@model MailboxRowViewModel
+@{
+    var message = Model.Message;
+    var preview = message.MessageDetail.Length > 140 ? message.MessageDetail[..140] + "…" : message.MessageDetail;
+}
+<span class="mail-avatar avatar-sage" aria-hidden="true"><i class="bi @Model.Icon"></i></span>
+<span class="mail-folder-message-text">
+    <span class="mail-folder-recipient">@Model.Address</span>
+    <strong>@(string.IsNullOrWhiteSpace(message.Subject) ? "(Konu yok)" : message.Subject)</strong>
+    <span class="mail-folder-preview">@preview</span>
+</span>
+<span class="mail-folder-meta">
+    <time class="mail-date" datetime="@message.SendDate.ToString("s")">@message.SendDate.ToString("dd.MM.yyyy HH:mm")</time>
+    @if (Model.Label is not null)
+    {
+        <span class="mail-label label-work">@Model.Label</span>
+    }
+</span>

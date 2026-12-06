@@ -1,0 +1,24 @@
+@model int
+@{
+    Layout = "~/Views/Password/_PasswordLayout.cshtml";
+    var (title, text) = Model switch
+    {
+        401 => ("Giriş gerekli", "Bu sayfayı açmak için hesabınla giriş yap."),
+        403 => ("Erişim engellendi", "Hesabının bu işlemi yapma yetkisi yok."),
+        429 => ("Çok fazla istek", "Kısa bir süre bekleyip tekrar dene."),
+        500 => ("Sunucu hatası", "İşlem şu anda tamamlanamadı. Daha sonra tekrar dene."),
+        _ => ("İşlem tamamlanamadı", "Ana ekrana dönüp tekrar deneyebilirsin.")
+    };
+    ViewData["Title"] = title;
+}
+<p class="brand mb-1 fw-bold">@Model</p>
+<h1 id="password-title" class="h4">@title</h1>
+<p>@text</p>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-controller="Message" asp-action="Inbox" class="btn btn-outline-success">Gelen kutusuna dön</a>
+}
+else
+{
+    <a asp-controller="Login" asp-action="SignIn" class="btn btn-outline-success">Giriş yap</a>
+}

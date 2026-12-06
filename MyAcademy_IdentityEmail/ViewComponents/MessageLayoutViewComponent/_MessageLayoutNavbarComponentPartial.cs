@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using MyAcademy_IdentityEmail.Entities;
 
 namespace MyAcademy_IdentityEmail.ViewComponents.MessageLayoutViewComponent
 {
-    public class _MessageLayoutNavbarComponentPartial:ViewComponent
+    public class _MessageLayoutNavbarComponentPartial(UserManager<AppUser> userManager) : ViewComponent
     {
-        public IViewComponentResult Invoke()
+        public async Task<IViewComponentResult> InvokeAsync()
         {
-            return View();
+            var user = await userManager.GetUserAsync(HttpContext.User);
+            return View(user);
         }
     }
 }

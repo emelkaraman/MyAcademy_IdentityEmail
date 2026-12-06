@@ -364,3 +364,19 @@ FodyWeavers.xsd
 
 # Local development settings can contain credentials.
 /MyAcademy_IdentityEmail/appsettings.Development.json
+
+# Yerel ayarlar, kimlik bilgileri ve veritabanı kopyaları
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+*.pem
+*.key
+*.p12
+*.bak
+*.mdf
+*.ldf
+*.sqlite
+*.sqlite3

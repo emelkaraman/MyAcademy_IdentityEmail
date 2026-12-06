@@ -4,6 +4,8 @@ namespace MyAcademy_IdentityEmail.Models
 {
     public class CreateMessageViewModel
     {
+        public int? DraftId { get; set; }
+        public string? DraftVersion { get; set; }
         [Display(Name = "Alıcı")]
         [Required(ErrorMessage = "Alıcının e-posta adresini girin.")]
         [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]

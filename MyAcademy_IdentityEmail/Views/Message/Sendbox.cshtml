@@ -1,43 +1,66 @@
-﻿
-@model IReadOnlyList<Message>
+@model MailboxFolderViewModel
 @{
-    ViewData["Title"] = "Gönderilenler";
     Layout = "~/Views/MessageLayout/Index.cshtml";
+    ViewData["Title"] = Model.Title;
+    var isSearch = !string.IsNullOrEmpty(Model.Query);
+    var labels = Html.GetEnumSelectList<MailLabel>().ToDictionary(label => label.Value, label => label.Text);
 }
 
 <main class="inbox-container">
-    <header class="inbox-header">
-        <h1 class="inbox-title">
-            Gönderilenler
-            <span class="inbox-stat">@Model.Count mesaj</span>
-        </h1>
+    <header class="account-banner">
+        <span class="account-icon" aria-hidden="true"><i class="bi bi-send"></i></span>
+        <div>
+            <h1 class="inbox-title">@Model.Title <span class="inbox-stat">@Model.Items.Count @(isSearch ? "sonuç" : "mesaj")</span></h1>
+        </div>
     </header>
 
     <section class="inbox-panel" aria-label="Gönderilen mesajlar">
-        @if (Model.Count == 0)
+        <form asp-action="Sendbox" method="get" class="mail-folder-toolbar" role="search">
+            <div class="inbox-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input name="q" type="search" value="@Model.Query" placeholder="Alıcı, konu veya içerikte ara" aria-label="Gönderilenlerde ara">
+            </div>
+            <button type="submit" class="btn btn-app btn-app-light">Ara</button>
+            @if (isSearch)
+            {
+                <a asp-action="Sendbox" class="btn btn-app btn-app-light">Temizle</a>
+            }
+        </form>
+
+        @if (Model.Items.Count == 0)
         {
             <div class="mail-empty">
-                <i class="bi bi-send" aria-hidden="true"></i>
-                <strong>Henüz gönderilen mesaj yok.</strong>
+                <i class="bi @(isSearch ? "bi-search" : "bi-send")" aria-hidden="true"></i>
+                <strong>@(isSearch ? "Aramana uyan mesaj bulunamadı." : "Henüz gönderilen mesaj yok.")</strong>
             </div>
         }
         else
         {
-            <ul class="list-unstyled mb-0">
-                @foreach (var message in Model)
+            <ul class="mail-list">
+                @foreach (var item in Model.Items)
                 {
-                    <li class="p-3 border-bottom">
-                        <div class="d-flex flex-wrap justify-content-between gap-2">
-                            <h2 class="h6 mb-0 text-break">@(string.IsNullOrWhiteSpace(message.Subject) ? "(Konu yok)" : message.Subject)</h2>
-                            <time class="mail-date" datetime="@message.SendDate.ToString("s")">@message.SendDate.ToString("dd.MM.yyyy HH:mm")</time>
-                        </div>
-                        <p class="small text-secondary text-break my-1">Alıcı: @message.ReceiverEmail</p>
-                        <p class="small text-secondary text-truncate mb-0">@message.MessageDetail</p>
+                    var message = item.Message;
+                    var row = new MailboxRowViewModel(message, $"Alıcı · {message.ReceiverEmail}", "bi-person",
+                        item.Label.HasValue ? labels[((int)item.Label.Value).ToString()] : null);
+                    var starAction = item.IsStarred ? "Yıldızı kaldır" : "Yıldız ekle";
+                    <li class="mail-folder-row">
+                        <a asp-action="MessageDetail" asp-route-id="@message.MessageID" class="mail-folder-message">
+                            <partial name="_MailboxRow" model="row" />
+                        </a>
+                        <form asp-action="UpdateMailbox" method="post" class="mail-folder-actions">
+                            <input type="hidden" name="ids" value="@message.MessageID">
+                            <input type="hidden" name="folder" value="@Model.Action">
+                            <button type="submit" class="icon-btn @(item.IsStarred ? "mail-folder-starred" : null)" name="operation"
+                                    value="@(item.IsStarred ? "unstar" : "star")" aria-label="@starAction" title="@starAction">
+                                <i class="bi @(item.IsStarred ? "bi-star-fill" : "bi-star")" aria-hidden="true"></i>
+                            </button>
+                            <button type="submit" class="icon-btn" name="operation" value="trash" aria-label="Çöpe taşı" title="Çöpe taşı">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
+                        </form>
                     </li>
                 }
             </ul>
         }
     </section>
 </main>
-
-

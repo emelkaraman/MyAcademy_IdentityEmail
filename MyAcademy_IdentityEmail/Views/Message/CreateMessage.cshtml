@@ -11,13 +11,17 @@
         </header>
 
         <form asp-action="CreateMessage" method="post">
+            <input asp-for="DraftId" type="hidden" />
+            <input asp-for="DraftVersion" type="hidden" />
             <div asp-validation-summary="ModelOnly" class="compose-errors text-danger"></div>
 
             <div class="compose-field">
                 <label asp-for="ReceiverEmail"></label>
                 <div class="compose-value">
-                    <input asp-for="ReceiverEmail" type="email" class="compose-input" autocomplete="off" required />
-                    <span asp-validation-for="ReceiverEmail" class="text-danger small"></span>
+                    <input asp-for="ReceiverEmail" type="email" class="compose-input" autocomplete="off"
+                           aria-describedby="receiver-email-feedback" required />
+                    <span asp-validation-for="ReceiverEmail" id="receiver-email-feedback"
+                          class="text-danger small" aria-live="polite"></span>
                 </div>
             </div>
 
@@ -39,8 +43,60 @@
                 <button type="submit" class="btn-compose w-auto px-3">
                     <i class="bi bi-send" aria-hidden="true"></i> Gönder
                 </button>
+                <button type="submit" formaction="@Url.Action("SaveDraft")" formnovalidate class="btn btn-app btn-app-light">
+                    Taslağı kaydet
+                </button>
                 <a asp-action="Inbox" class="btn btn-app btn-app-light">Vazgeç</a>
             </footer>
         </form>
     </section>
 </main>
+
+<script>
+    const receiverInput = document.getElementById('ReceiverEmail');
+    const receiverFeedback = document.getElementById('receiver-email-feedback');
+    let receiverCheck;
+
+    receiverInput.addEventListener('input', () => {
+        receiverCheck?.abort();
+        receiverFeedback.textContent = '';
+        receiverInput.removeAttribute('aria-invalid');
+    });
+
+    receiverInput.addEventListener('blur', async () => {
+        receiverCheck?.abort();
+        const email = receiverInput.value.trim();
+        if (!email) return;
+
+        if (!receiverInput.validity.valid) {
+            receiverFeedback.textContent = 'Geçerli bir e-posta adresi girin.';
+            receiverInput.setAttribute('aria-invalid', 'true');
+            return;
+        }
+
+        const check = new AbortController();
+        receiverCheck = check;
+        const body = new URLSearchParams();
+        body.set('email', email);
+        body.set('__RequestVerificationToken',
+            receiverInput.form.elements.namedItem('__RequestVerificationToken').value);
+
+        try {
+            const response = await fetch('@Url.Action("CheckReceiver", "Message")', {
+                method: 'POST',
+                body,
+                signal: check.signal
+            });
+            if (!response.ok || response.redirected) throw new Error();
+
+            const { exists } = await response.json();
+            if (check.signal.aborted) return;
+            receiverFeedback.textContent = exists ? '' : 'Bu e-posta adresine kayıtlı kullanıcı bulunamadı.';
+            receiverInput.setAttribute('aria-invalid', String(!exists));
+        } catch {
+            if (!check.signal.aborted) {
+                receiverFeedback.textContent = 'Alıcı şu anda kontrol edilemedi. Gönderirken tekrar kontrol edilecek.';
+            }
+        }
+    });
+</script>

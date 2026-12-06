@@ -1,39 +1,40 @@
-using MailKit;
-using MailKit.Net.Smtp;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using MimeKit;
 using MyAcademy_IdentityEmail.Entities;
 using MyAcademy_IdentityEmail.Models;
-using MailKit.Security;
+using MyAcademy_IdentityEmail.Services;
 using System.Security.Cryptography;
 
 namespace MyAcademy_IdentityEmail.Controllers
 {
+    [AllowAnonymous]
     public class RegisterController : Controller
     {
         private const int VerificationCodeLifetimeMinutes = 5;
         private static readonly TimeSpan ResendDelay = TimeSpan.FromSeconds(60);
         private const string DuplicateEmailMessage = "Bu e-posta adresi zaten kullanılıyor.";
         private readonly UserManager<AppUser> _userManager;
-        private readonly IConfiguration _configuration;
+        private readonly SmtpMailService _mail;
 
 
-        public RegisterController(UserManager<AppUser> userManager, IConfiguration configuration)
+        public RegisterController(UserManager<AppUser> userManager, SmtpMailService mail)
         {
             _userManager = userManager;
-            _configuration = configuration;
+            _mail = mail;
         }
 
+        [HttpGet]
         public IActionResult SignUp()
         {
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<ActionResult> SignUp(UserRegisterViewModel userRegisterViewModel)
         {
             if (!ModelState.IsValid)
@@ -87,7 +88,7 @@ namespace MyAcademy_IdentityEmail.Controllers
                 }
                 else
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    ModelState.AddModelError(string.Empty, IdentityMessages.Describe(error));
                 }
             }
 
@@ -182,42 +183,19 @@ namespace MyAcademy_IdentityEmail.Controllers
             return RedirectToAction("SignIn", "Login");
         }
 
+        // Gönderim başarısız olursa kullanıcı mevcut ekrandan tekrar kod isteyebilir.
         private async Task<bool> SendVerificationCodeAsync(AppUser user, int code)
         {
-            var sender = _configuration["Smtp:Email"];
-            var host = _configuration["Smtp:Host"];
-            var password = _configuration["Smtp:Password"];
-            if (string.IsNullOrWhiteSpace(sender) || string.IsNullOrWhiteSpace(host) ||
-                string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(user.Email) ||
-                !int.TryParse(_configuration["Smtp:Port"], out var port) || port is < 1 or > 65535)
+            if (!string.IsNullOrWhiteSpace(user.Email) &&
+                await _mail.SendAsync(user.Email, "Doğrulama Kodu",
+                    $"Doğrulama kodunuz: {code}. Bu kod {VerificationCodeLifetimeMinutes} dakika geçerlidir.",
+                    HttpContext.RequestAborted))
             {
-                TempData["VerificationError"] = "Doğrulama e-postası gönderilemedi. Bir dakika sonra tekrar dene.";
-                return false;
-            }
-
-            var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("Identity Postane", sender));
-            message.To.Add(new MailboxAddress($"{user.Name} {user.Surname}", user.Email));
-            message.Subject = "Doğrulama Kodu";
-            message.Body = new TextPart("plain")
-            {
-                Text = $"Doğrulama kodunuz: {code}. Bu kod {VerificationCodeLifetimeMinutes} dakika geçerlidir."
-            };
-
-            try
-            {
-                using var smtpClient = new SmtpClient();
-                await smtpClient.ConnectAsync(host, port, SecureSocketOptions.StartTls);
-                await smtpClient.AuthenticateAsync(sender, password);
-                await smtpClient.SendAsync(message);
                 return true;
             }
-            catch (Exception exception) when (exception is IOException or System.Net.Sockets.SocketException
-                or MailKit.Security.AuthenticationException or SslHandshakeException or SmtpCommandException)
-            {
-                TempData["VerificationError"] = "Doğrulama e-postası gönderilemedi. Bir dakika sonra tekrar dene.";
-                return false;
-            }
+
+            TempData["VerificationError"] = "Doğrulama e-postası gönderilemedi. Bir dakika sonra tekrar dene.";
+            return false;
         }
     }
 }

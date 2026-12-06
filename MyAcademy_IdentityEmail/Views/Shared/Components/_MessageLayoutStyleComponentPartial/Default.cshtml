@@ -1,4 +1,4 @@
-﻿<head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@(ViewData["Title"] ?? "Gelen Kutusu") — Postane</title>
@@ -232,6 +232,12 @@
                     color: var(--text-muted);
                 }
 
+                .sidebar-link[aria-disabled="true"],
+                .navbar-actions .icon-btn:disabled {
+                    opacity: .65;
+                    pointer-events: none;
+                }
+
                 .sidebar-link:hover {
                     background: rgba(255, 255, 255, .55);
                     color: var(--text);
@@ -355,13 +361,14 @@
             .navbar-search {
                 position: relative;
                 flex: 0 1 420px;
+                min-width: 0;
             }
 
-                .navbar-search i {
+                .navbar-search button {
                     position: absolute;
-                    left: 12px;
-                    top: 50%;
-                    transform: translateY(-50%);
+                    inset: 0 auto 0 0;
+                    width: 36px;
+                    height: 100%;
                     color: var(--text-muted);
                     font-size: 14px;
                 }
@@ -965,6 +972,442 @@
                 color: var(--text-2);
             }
 
+            .mail-sender:hover,
+            .mail-sender:focus-visible {
+                color: var(--sage-hover);
+                text-decoration: underline;
+            }
+
+            .mail-folder-toolbar,
+            .mail-folder-row {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px clamp(12px, 3vw, 22px);
+                border-bottom: 1px solid var(--border-soft);
+            }
+
+            .mail-folder-toolbar {
+                flex-wrap: wrap;
+                background: var(--surface-soft);
+            }
+
+            .mail-folder-toolbar .inbox-search {
+                flex: 1 1 225px;
+                margin: 0;
+            }
+
+            .mail-folder-row:last-child {
+                border-bottom: 0;
+            }
+
+            .mail-folder-row:hover,
+            .mail-folder-row:focus-within {
+                background: var(--sage-tint);
+            }
+
+            .mail-folder-message {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 10px 14px;
+                color: var(--text);
+            }
+
+            .mail-folder-message .mail-avatar {
+                flex: 0 0 34px;
+            }
+
+            .mail-folder-message-text {
+                flex: 1 1 160px;
+                min-width: 0;
+                display: grid;
+            }
+
+            .mail-folder-message-text > * {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .mail-folder-recipient,
+            .mail-folder-preview {
+                color: var(--text-2);
+                font-size: 13px;
+            }
+
+            .mail-folder-meta {
+                display: grid;
+                gap: 4px;
+                justify-items: end;
+            }
+
+            .mail-folder-meta .mail-date,
+            .mail-folder-meta .mail-label {
+                grid-column: auto;
+                white-space: nowrap;
+            }
+
+            .mail-folder-meta .mail-label {
+                display: inline-block;
+            }
+
+            .mail-folder-actions {
+                display: flex;
+                align-self: center;
+            }
+
+            .mail-folder-starred {
+                color: var(--peach-strong);
+            }
+
+            .mail-folder-danger:hover,
+            .mail-folder-danger:focus-visible {
+                color: var(--label-important-text);
+                background: var(--label-important-bg);
+            }
+
+            @@media (max-width: 575.98px) {
+                .mail-folder-message-text {
+                    flex-basis: 0;
+                }
+
+                .mail-folder-meta {
+                    flex-basis: 100%;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding-inline-start: 48px;
+                }
+            }
+
+            .dashboard {
+                max-width: 1540px;
+                margin-inline: auto;
+            }
+
+            .dashboard-hero {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 18px;
+                margin-bottom: 20px;
+                padding: clamp(22px, 4vw, 40px);
+                background: linear-gradient(118deg, var(--sage-tint), var(--sage-soft));
+                border: 1px solid var(--sage);
+                border-radius: 14px;
+            }
+
+            .dashboard-hero h1 {
+                font-size: clamp(27px, 3vw, 36px);
+            }
+
+            .dashboard-hero p,
+            .dashboard-chart-head p {
+                margin: 5px 0 0;
+                color: var(--text-2);
+            }
+
+            .dashboard-metrics,
+            .dashboard-charts {
+                display: grid;
+                gap: 16px;
+            }
+
+            .dashboard-metrics {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+                margin-bottom: 20px;
+            }
+
+            .dashboard-metric {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                grid-template-areas: "icon arrow" "label label" "value value";
+                gap: 5px;
+                padding: 16px;
+                color: var(--text);
+                border-radius: 12px;
+            }
+
+            .dashboard-metric:hover,
+            .dashboard-metric:focus-visible {
+                color: var(--sage-hover);
+                border-color: var(--sage-strong);
+                background: var(--sage-tint);
+            }
+
+            .dashboard-icon {
+                display: grid;
+                place-items: center;
+                grid-area: icon;
+                width: 39px;
+                height: 39px;
+                margin-bottom: 3px;
+                flex: 0 0 auto;
+                border-radius: 10px;
+                font-size: 17px;
+            }
+
+            .dashboard-icon--sage { background: var(--sage-soft); color: var(--sage-hover); }
+            .dashboard-icon--peach { background: var(--peach-soft); color: var(--peach-strong); }
+            .dashboard-icon--stone { background: var(--sidebar-bg); color: var(--text-2); }
+            .dashboard-metric-arrow { grid-area: arrow; color: var(--text-muted); }
+            .dashboard-metric-label { grid-area: label; color: var(--text-2); font-size: 13px; }
+            .dashboard-metric-value { grid-area: value; font-size: 27px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+            .dashboard-charts {
+                grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+                align-items: start;
+            }
+
+            .dashboard-chart-card {
+                padding: clamp(16px, 3vw, 28px);
+                border-radius: 14px;
+            }
+
+            .dashboard-chart-head {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+
+            .dashboard-chart-head p { font-size: 13px; }
+            .dashboard-plot { position: relative; height: clamp(230px, 28vw, 340px); }
+            .dashboard-plot--circle { max-width: 340px; height: clamp(190px, 22vw, 265px); margin-inline: auto; }
+
+            .dashboard-chart-legend, .dashboard-reading-legend {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px 16px;
+            }
+
+            .dashboard-chart-legend div, .dashboard-reading-legend div {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 8px 12px;
+                border-radius: var(--radius);
+                background: var(--surface-soft);
+                border: 1px solid var(--border-soft);
+            }
+
+            .dashboard-reading-legend { margin: 18px 0 0; }
+            .dashboard-reading-legend div { flex: 1; justify-content: space-between; }
+            .dashboard-chart-legend dt, .dashboard-reading-legend dt { font-size: 13px; font-weight: 500; white-space: nowrap; }
+            .dashboard-chart-legend dd, .dashboard-reading-legend dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+            .dashboard-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+            .dashboard-dot--sage { background: var(--sage-strong); }
+            .dashboard-dot--peach { background: var(--peach-strong); }
+
+            .dashboard-chart-empty {
+                padding: 22px 12px;
+                margin: 0;
+                background: var(--surface-soft);
+                border: 1px dashed var(--border);
+                border-radius: var(--radius);
+                color: var(--text-2);
+                text-align: center;
+            }
+
+            .dashboard-data, .dashboard-reading-link {
+                margin-top: 18px;
+                padding-top: 12px;
+                border-top: 1px solid var(--border-soft);
+            }
+
+            .dashboard-data summary { color: var(--sage-hover); cursor: pointer; }
+            .dashboard-data table { margin-top: 8px; font-size: 13px; }
+            .dashboard-reading-link { display: flex; justify-content: space-between; gap: 8px; color: var(--sage-hover); }
+            .dashboard-reading-link:hover { text-decoration: underline; }
+
+            @@media (max-width: 1050px) {
+                .dashboard-charts { grid-template-columns: minmax(0, 1fr); }
+            }
+
+            .account-page {
+                max-width: 1120px;
+                margin-inline: auto;
+            }
+
+            .account-banner {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                padding: clamp(18px, 4vw, 30px);
+                margin-bottom: 20px;
+                background: var(--sage-tint);
+                border: 1px solid var(--sage-soft);
+                border-radius: var(--radius);
+            }
+
+            .account-banner p {
+                color: var(--text-2);
+                margin: 4px 0 0;
+            }
+
+            .account-icon {
+                display: inline-grid;
+                place-items: center;
+                flex: 0 0 auto;
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                color: var(--sage-hover);
+                background: var(--sage-soft);
+                font-size: 19px;
+            }
+
+            .account-grid {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .account-card {
+                flex: 2 1 380px;
+                min-width: 0;
+                padding: clamp(18px, 4vw, 28px);
+            }
+
+            .account-summary {
+                display: flex;
+                flex: 1 1 225px;
+                flex-direction: column;
+                background: var(--surface-soft);
+            }
+
+            .account-avatar {
+                width: 72px;
+                height: 72px;
+                font-size: 24px;
+            }
+
+            .account-details {
+                margin: 8px 0 16px;
+                overflow-wrap: anywhere;
+            }
+
+            .account-details div {
+                padding-block: 10px;
+                border-top: 1px solid var(--border);
+            }
+
+            .account-details dt {
+                color: var(--text-2);
+                font-size: 13px;
+            }
+
+            .account-details dd {
+                margin: 2px 0 0;
+            }
+
+            .account-card .form-label {
+                font-weight: 600;
+            }
+
+            .account-card .form-control {
+                border-color: var(--border);
+            }
+
+            .account-card .form-control:focus {
+                border-color: var(--sage-strong);
+                box-shadow: 0 0 0 3px var(--sage-soft);
+            }
+
+            .account-upload {
+                margin-top: 20px;
+                padding: 16px;
+                background: var(--surface-soft);
+                border: 1px dashed var(--border);
+                border-radius: var(--radius);
+            }
+
+            .account-actions {
+                display: flex;
+                justify-content: flex-end;
+                margin-top: 22px;
+                padding-top: 16px;
+                border-top: 1px solid var(--border-soft);
+            }
+
+            .account-password-rules {
+                padding-inline-start: 20px;
+                margin: 4px 0 20px;
+                color: var(--text-2);
+                line-height: 1.7;
+            }
+
+            .message-detail {
+                max-width: 1040px;
+                margin-inline: auto;
+            }
+
+            .message-detail-back {
+                margin-bottom: 16px;
+            }
+
+            .message-detail-header,
+            .message-detail-body {
+                padding: clamp(16px, 4vw, 32px);
+            }
+
+            .message-detail-header {
+                background: var(--surface-soft);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .message-detail-meta {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                gap: 12px;
+                margin-top: 16px;
+            }
+
+            .message-detail-meta .mail-avatar {
+                flex: 0 0 34px;
+            }
+
+            .message-detail-addresses {
+                flex: 1 1 190px;
+                min-width: 0;
+                margin: 0;
+                font-size: 13px;
+                overflow-wrap: anywhere;
+            }
+
+            .message-detail-addresses div {
+                display: grid;
+                grid-template-columns: 65px minmax(0, 1fr);
+                gap: 8px;
+            }
+
+            .message-detail-addresses dd {
+                margin: 0;
+                color: var(--text-2);
+            }
+
+            .message-detail-body {
+                min-height: 180px;
+                color: var(--text);
+                line-height: 1.75;
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+
+            .message-detail-footer {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                border-top: 1px solid var(--border);
+            }
+
             .mail-body {
                 grid-area: body;
                 display: flex;
@@ -1207,7 +1650,7 @@
                 }
 
                 .navbar-search {
-                    display: none;
+                    flex: 1;
                 }
 
                 .navbar-divider {

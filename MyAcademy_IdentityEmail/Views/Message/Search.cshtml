@@ -1,0 +1,38 @@
+@model MessageSearchViewModel
+@{
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    ViewData["Title"] = "Mesaj arama";
+}
+
+<main class="compose-layout">
+    <section class="inbox-panel compose-panel p-4" aria-labelledby="search-title">
+        <h1 id="search-title" class="h5 mb-3">Mesaj arama</h1>
+        @if (string.IsNullOrEmpty(Model.Query))
+        {
+            <p class="mb-0">Aramak için bir kelime yaz.</p>
+        }
+        else if (Model.Messages.Count == 0)
+        {
+            <p class="mb-0">“@Model.Query” ile eşleşen mesaj bulunamadı.</p>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var message in Model.Messages)
+                {
+                    var sent = string.Equals(message.SenderEmail, Model.Email, StringComparison.OrdinalIgnoreCase);
+                    <li class="list-group-item px-0">
+                        <a asp-action="MessageDetail" asp-route-id="@message.MessageID" class="fw-bold text-break">
+                            @(string.IsNullOrWhiteSpace(message.Subject) ? "(Konu yok)" : message.Subject)
+                        </a>
+                        <div class="small text-secondary text-break">
+                            @(sent ? "Alıcı" : "Gönderen") · @(sent ? message.ReceiverEmail : message.SenderEmail)
+                            · @message.SendDate.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                        <p class="text-break mb-0">@(message.MessageDetail.Length > 160 ? message.MessageDetail[..160] + "…" : message.MessageDetail)</p>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</main>
